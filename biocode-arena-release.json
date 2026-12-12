@@ -1,0 +1,24 @@
+{
+  "artifact_hash_scheme": "tree-v2-executable",
+  "artifact_sha256": "a0b8caf6757f5f2b9f7faaaf9071f7855a1cd9151b47a53a46f12a3bdf6eda07",
+  "bench": "homology",
+  "provenance": {
+    "backend": "codex",
+    "cli_version": "codex-cli 0.153.4",
+    "context": "none",
+    "development_id": "20260909T014245977809_homology_codex_agent",
+    "harness": {
+      "backend": "codex",
+      "cli_version": "codex-cli 0.153.4",
+      "context": "none",
+      "mode": "agent",
+      "nbb_version": "0.1.1"
+    },
+    "mode": "agent",
+    "model": "gpt-6-astra",
+    "prompt_sha256": "a2e29ab2416517fe6baa04dd7613c4062a7d06cf941eefb89c85a7cd51cef841",
+    "reasoning_effort": "max"
+  },
+  "schema_version": 1,
+  "software": "gpt-6-astra-max-cpu-20260909"
+}

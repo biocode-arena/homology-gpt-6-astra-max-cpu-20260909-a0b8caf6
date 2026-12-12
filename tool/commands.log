@@ -1,0 +1,46 @@
+# Relevant build, search, and verification commands, in development order.
+# Several searches exercised earlier versions; final checks are appended below.
+search/build.sh
+/usr/bin/time -v search/run.sh /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/queries.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-dev-initial.tsv 8 > /tmp/protein-dev-initial.stdout 2> /tmp/protein-dev-initial.log
+PROTEIN_SEARCH_SEEDED=1 /usr/bin/time -v search/run.sh /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/queries.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-dev-seeded.tsv 8 > /tmp/protein-dev-seeded.stdout 2> /tmp/protein-dev-seeded.log
+/usr/bin/time -v search/run.sh /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/queries.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-dev-corrected.tsv 8 > /tmp/protein-dev-corrected.stdout 2> /tmp/protein-dev-corrected.log
+/usr/bin/time -v search/run.sh /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/queries.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-dev-profile.tsv 8 > /tmp/protein-dev-profile.stdout 2> /tmp/protein-dev-profile.log
+PROTEIN_SEARCH_SEEDED=1 /usr/bin/time -v search/run.sh /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/queries.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-dev-seeded-profile.tsv 8 > /tmp/protein-dev-seeded-profile.stdout 2> /tmp/protein-dev-seeded-profile.log
+PROTEIN_SEARCH_SEEDED=1 /usr/bin/time -v search/run.sh /tmp/protein-q6400.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-6400-seeded.tsv 8 > /tmp/protein-6400-seeded.stdout 2> /tmp/protein-6400-seeded.log
+python3 search/validate.py /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/queries.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-dev-profile.tsv
+python3 search/synthetic.py make /tmp/protein-synthetic
+PROTEIN_SEARCH_SINGLE_PASS=1 /usr/bin/time -v search/run.sh /tmp/protein-synthetic/queries.faa /tmp/protein-synthetic/db.faa /tmp/protein-synthetic/base.tsv 8 > /tmp/protein-synthetic/base.stdout 2> /tmp/protein-synthetic/base.log
+/usr/bin/time -v search/run.sh /tmp/protein-synthetic/queries.faa /tmp/protein-synthetic/db.faa /tmp/protein-synthetic/profile.tsv 8 > /tmp/protein-synthetic/profile.stdout 2> /tmp/protein-synthetic/profile.log
+python3 search/synthetic.py measure /tmp/protein-synthetic/base.tsv
+python3 search/synthetic.py measure /tmp/protein-synthetic/profile.tsv
+PROTEIN_SEARCH_SINGLE_PASS=1 PROTEIN_SEARCH_SEEDED=1 PROTEIN_SEARCH_FILTER=32 /usr/bin/time -v search/run.sh /tmp/protein-q6400.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-6400-filter32.tsv 8 > /tmp/protein-6400-filter32.stdout 2> /tmp/protein-6400-filter32.log
+/usr/bin/time -v search/run.sh /tmp/protein-q6400.faa /tmp/protein-db300k.faa /tmp/protein-300k.tsv 8 > /tmp/protein-300k.stdout 2> /tmp/protein-300k.log
+PROTEIN_SEARCH_SEEDED=1 /usr/bin/time -v search/run.sh /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/queries.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-dev-balanced.tsv 8 > /tmp/protein-dev-balanced.stdout 2> /tmp/protein-dev-balanced.log
+/usr/bin/time -v search/run.sh /tmp/protein-q6400.faa /tmp/protein-db300k.faa /tmp/protein-300k-fast.tsv 8 > /tmp/protein-300k-fast.stdout 2> /tmp/protein-300k-fast.log
+/usr/bin/time -v search/run.sh /tmp/protein-synthetic/queries.faa /tmp/protein-synthetic/db.faa /tmp/protein-synthetic/controlled.tsv 8 > /tmp/protein-synthetic/controlled.stdout 2> /tmp/protein-synthetic/controlled.log
+python3 search/synthetic.py measure /tmp/protein-synthetic/controlled.tsv
+/usr/bin/time -v search/run.sh /tmp/protein-synthetic/queries.faa /tmp/protein-synthetic/db.faa /tmp/protein-synthetic/refined.tsv 8 > /tmp/protein-synthetic/refined.stdout 2> /tmp/protein-synthetic/refined.log
+python3 search/synthetic.py measure /tmp/protein-synthetic/refined.tsv
+/usr/bin/time -v search/run.sh /tmp/protein-q6400.faa /tmp/protein-db-long.faa /tmp/protein-long.tsv 8 > /tmp/protein-long.stdout 2> /tmp/protein-long.log
+# Repeated compiler/scalar checks during algorithm changes:
+g++ -O3 -DNDEBUG -std=c++17 -march=x86-64-v3 -fopenmp -pthread -static-libstdc++ -static-libgcc search/test.cpp -o /tmp/protein-selftest
+/tmp/protein-selftest
+g++ -O1 -g -std=c++17 -march=x86-64-v3 -fopenmp -pthread -Wno-ignored-attributes -fsanitize=address,undefined -fno-omit-frame-pointer -static-libasan -static-libubsan -static-libstdc++ -static-libgcc search/test.cpp -o /tmp/protein-sanitized
+/tmp/protein-sanitized > /tmp/protein-sanitized.stdout 2> /tmp/protein-sanitized.log
+PROTEIN_SEARCH_SEEDED=1 search/run.sh /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/queries.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-dev-cascade.tsv 8 > /tmp/protein-dev-cascade.stdout 2> /tmp/protein-dev-cascade.log
+/usr/bin/time -v search/run.sh /tmp/protein-q6400.faa /tmp/protein-db-long.faa /tmp/protein-long-cascade.tsv 8 > /tmp/protein-long-cascade.stdout 2> /tmp/protein-long-cascade.log
+search/build.sh
+/usr/bin/time -v search/run.sh /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-all-v-all.tsv 8 > /tmp/protein-all-v-all.stdout 2> /tmp/protein-all-v-all.log
+python3 search/validate.py /tmp/protein-q6400.faa /tmp/protein-db-long.faa /tmp/protein-long-cascade.tsv
+python3 search/stress.py reversals /tmp/protein-long-cascade.tsv
+python3 search/integration.py /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini /tmp/protein-final-check
+python3 search/validate.py /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-all-v-all.tsv
+search/build.sh
+PROTEIN_SEARCH_SECONDS=60 /usr/bin/time -v search/run.sh /tmp/protein-q6400.faa /tmp/protein-db300k.faa /tmp/protein-reserve-60.tsv 8 > /tmp/protein-reserve-60.stdout 2> /tmp/protein-reserve-60.log
+PROTEIN_SEARCH_SECONDS=200 /usr/bin/time -v search/run.sh /tmp/protein-q6400.faa /tmp/protein-db300k.faa /tmp/protein-reserve-200.tsv 8 > /tmp/protein-reserve-200.stdout 2> /tmp/protein-reserve-200.log
+python3 search/validate.py /tmp/protein-q6400.faa /tmp/protein-db300k.faa /tmp/protein-reserve-60.tsv
+python3 search/validate.py /tmp/protein-q6400.faa /tmp/protein-db300k.faa /tmp/protein-reserve-200.tsv
+python3 search/stress.py make /tmp/nbb-25728228/20260909T014245977809_homology_codex_agent/dev/mini/db.faa /tmp/protein-repro-q6400.faa /tmp/protein-repro-db300k.faa --long-database /tmp/protein-repro-long.faa
+cmp /tmp/protein-q6400.faa /tmp/protein-repro-q6400.faa
+cmp /tmp/protein-db300k.faa /tmp/protein-repro-db300k.faa
+cmp /tmp/protein-db-long.faa /tmp/protein-repro-long.faa
